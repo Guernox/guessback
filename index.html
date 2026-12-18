@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guessback</title>
+<meta name="claude:search" content="Guessback es un juego de fiesta para un solo móvil con historias archivadas de Instagram. Cada jugador carga el ZIP de su exportación, revisa qué historias pueden salir y el grupo adivina de quién es cada una, de qué año o si era de mejores amigos. Tema oscuro color vino con amarillo y rosa. Parecido a PhotoRoulette.">
+<meta name="theme-color" content="#2b0a1d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2b0a1d;--card:#43142f;--line:#6d2c4e;--ink:#fff3ec;--soft:#e3b9c8;--sun:#ffd21f;--pink:#ff6f9c;--dark:#2b0a1d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bowlby One",Rubik,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:32px}h3{font-size:20px}p{margin:0}
+main>section{max-width:640px;margin:auto;padding:24px 16px 40px;display:grid;gap:20px}
+button,.btn,input,textarea{font:inherit;color:inherit}
+button,.btn{min-height:48px;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.go{background:var(--sun);border-color:var(--sun);color:var(--dark);font-size:18px;min-height:56px}
+.text{background:none;border-color:transparent;color:var(--soft)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row>.grow{flex:1 1 180px}
+.soft{color:var(--soft)}.err{background:#7d1533;border-radius:12px;padding:12px 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+
+<style>
+#home{max-width:none;padding:0;gap:0}
+.hero{background:var(--pink);color:var(--dark);display:grid;justify-items:center;gap:14px;padding:28px 16px 32px;text-align:center;overflow:hidden}
+.hero h1{font-size:clamp(40px,12vw,76px)}.hero p{font-size:18px;font-weight:500;max-width:30em}
+.fan{position:relative;width:min(100%,520px);height:clamp(250px,44vh,380px)}
+.fan img{position:absolute;left:50%;top:14px;height:calc(100% - 28px);aspect-ratio:9/16;border-radius:18px;border:5px solid #fff3ec;background:var(--card)}
+.fan img:nth-child(1){transform:translateX(-112%) rotate(-11deg)}.fan img:nth-child(2){transform:translateX(12%) rotate(11deg)}.fan img:nth-child(3){transform:translateX(-50%)}
+.hero .row{justify-content:center}.hero .go{background:var(--dark);border-color:var(--dark);color:var(--sun)}
+.hero .alt{background:transparent;border-color:var(--dark);color:var(--dark);min-height:56px}
+.how{max-width:960px;margin:auto;padding:36px 16px 44px;display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.how h3{color:var(--sun);margin-bottom:6px}
+</style>
+<section id="home">
+ <div class="hero">
+  <h1>Guessback</h1>
+  <p>Salen vuestras historias antiguas de Instagram. Hay que adivinar de quién eran.</p>
+  <div class="fan" id="fan"></div>
+  <div class="row"><button class="go" id="new">Crear partida</button><button class="alt" id="demo">Probar con ejemplos</button></div>
+  <p style="font-size:14px">Las historias de ejemplo son inventadas.</p>
+ </div>
+ <div class="how">
+  <div><h3>Un móvil para todos</h3><p>Lo ponéis en el centro de la mesa. Cada persona carga el ZIP de sus historias.</p></div>
+  <div><h3>Nada sale sin permiso</h3><p>Cada uno revisa las suyas antes de jugar. Solo aparecen las que ha visto y aceptado.</p></div>
+  <div><h3>No se sube nada</h3><p>El ZIP se lee dentro de este navegador. Al cerrar o recargar la página, se borra todo.</p></div>
+ </div>
+</section>
+
+<style>
+.player{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px}
+.player b{display:block;font-size:18px;overflow-wrap:anywhere}.player>div{flex:1}
+.dot{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--dark);font-weight:700;font-size:18px}
+.list{display:grid;gap:10px}
+.add{display:grid;gap:12px;border:2px dashed var(--line);border-radius:18px;padding:16px}
+input[type=text]{width:100%;min-height:50px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 14px}
+progress{width:100%;height:12px;accent-color:var(--sun)}
+.set{display:grid;gap:8px}.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{flex:1 1 70px;padding:8px 10px}
+[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--dark)}
+</style>
+<section id="lobby" hidden>
+ <div class="row"><h2 class="grow">¿Quién juega?</h2><button class="text" id="lobbyHome">Salir</button></div>
+ <div class="list" id="players"></div>
+ <div class="add" id="addBox">
+  <label for="name"><b>Añadir jugador</b></label>
+  <input type="text" id="name" maxlength="16" placeholder="Nombre" autocomplete="off">
+  <div class="row"><button class="go grow" id="pickZip">Elegir su ZIP</button><button class="grow" id="pickPics">Usar fotos sueltas</button></div>
+  <button class="text" id="openGuide">No tengo el ZIP</button>
+  <div id="loading" hidden><p id="loadText"></p><progress id="loadBar" max="1"></progress></div>
+  <p class="err" id="addErr" role="alert" hidden></p>
+ </div>
+ <input type="file" id="zip" accept=".zip,application/zip,application/x-zip-compressed" multiple hidden>
+ <input type="file" id="pics" accept="image/*,video/*" multiple hidden>
+ <div class="set"><b>Qué se adivina</b><div class="seg" id="kinds"></div><p class="soft" id="kindNote"></p></div>
+ <div class="set"><b>Rondas</b><div class="seg" id="rounds"></div></div>
+ <div class="set"><b>Segundos por historia</b><div class="seg" id="secs"></div></div>
+ <button class="go" id="start">Empezar</button><p class="soft" id="startNote"></p>
+</section>
+
+<style>
+#guide ol{margin:0;padding-left:22px;display:grid;gap:8px}
+textarea{width:100%;min-height:230px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;resize:vertical}
+details{background:var(--card);border-radius:14px;padding:14px 16px}summary{font-weight:700;cursor:pointer;min-height:28px}details ol{margin-top:12px!important}
+#guide a{color:var(--sun)}
+</style>
+<section id="guide" hidden>
+ <div class="row"><h2 class="grow">Consigue tus historias</h2><button class="text" id="guideBack">Volver</button></div>
+ <ol><li>Copia este texto.</li><li>Pégalo en la IA de Meta con tu Instagram conectado.</li><li>Espera a que descargue el ZIP y vuelve aquí a cargarlo.</li></ol>
+ <textarea id="prompt" aria-label="Texto para la IA de Meta" readonly>Quiero descargar las historias archivadas de mi cuenta de Instagram. Hazlo tú por mí:
+
+1. Entra en el Centro de cuentas > Tu información y permisos > Exportar tu información.
+2. Crea una exportación de mi perfil de Instagram con la opción "Exportar al dispositivo".
+3. Personaliza la información e incluye solo las historias. No incluyas mensajes, contactos, búsquedas ni nada más. Si solo deja elegir "Contenido multimedia", elige solo eso.
+4. Intervalo de fechas: desde el principio. Formato: JSON. Calidad multimedia: media.
+5. Cuando esté lista, descarga el ZIP sin descomprimirlo y dime dónde está.
+
+No publiques, borres ni cambies nada en mi cuenta. Si hay un paso que no puedes hacer, dime cuál es y sigo yo.</textarea>
+ <button class="go" id="copy">Copiar texto</button>
+ <details><summary>Hacerlo a mano</summary><ol>
+  <li>Abre <a href="https://accountscenter.instagram.com" target="_blank" rel="noopener">accountscenter.instagram.com</a> e inicia sesión.</li>
+  <li>Entra en Tu información y permisos, y después en Exportar tu información.</li>
+  <li>Crea una exportación, elige tu perfil de Instagram y Exportar al dispositivo.</li>
+  <li>En Personalizar información, deja solo las historias o el contenido multimedia.</li>
+  <li>Intervalo: desde el principio. Formato: JSON. Calidad: media.</li>
+  <li>Inicia la exportación y descarga el ZIP cuando Instagram te avise.</li></ol></details>
+ <p class="soft">El ZIP es privado. Si se lo pasas a otra persona para jugar, comprueba antes que solo lleva historias.</p>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.cell{position:relative}.cell>button:first-child{width:100%;aspect-ratio:9/16;padding:0;overflow:hidden;border-radius:12px;background:var(--card);border:3px solid var(--sun)}
+.cell img,.cell video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.cell.off>button:first-child{border-color:var(--line);opacity:.28}
+.cell small{position:absolute;left:8px;top:8px;background:var(--dark);border-radius:8px;padding:1px 7px;font-size:13px;pointer-events:none}
+.cell .star{width:100%;margin-top:6px;padding:4px 2px;min-height:44px;font-size:13px;border-radius:10px}
+.cell .star[aria-pressed=true]{background:#3ddc84;border-color:#3ddc84}
+.dock{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:grid;gap:6px}
+</style>
+<section id="review" hidden>
+ <h2 id="revTitle"></h2>
+ <p>Toca las que no quieras que salgan. Quita también las de gente a la que no le haría gracia aparecer. Si queréis jugar a «Mejores amigos», marca cuáles lo eran.</p>
+ <div class="row"><button id="other" class="grow">Cambiar por otras</button><button id="allOff" class="grow">Quitar todas</button></div>
+ <div class="grid" id="cells"></div>
+ <div class="dock"><button class="go" id="revOk"></button><button class="text" id="revCancel">Cancelar</button></div>
+</section>
+
+<style>
+#play{max-width:560px;min-height:100dvh;padding:14px 16px 18px;gap:12px;grid-template-rows:auto auto minmax(0,1fr) auto}
+#play h2{font-size:clamp(24px,7vw,34px)}
+.bar{height:12px;border-radius:6px;background:var(--card);overflow:hidden}.bar i{display:block;height:100%;background:var(--sun);width:100%}
+.shot{position:relative;justify-self:center;height:min(52dvh,600px);aspect-ratio:9/16;max-width:100%;border-radius:22px;overflow:hidden;background:var(--card);border:5px solid var(--ink)}
+.shot img,.shot video{width:100%;height:100%;object-fit:contain;display:block}
+.now{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:var(--pink);color:var(--dark);font:400 34px/1.1 "Bowlby One",Rubik,sans-serif;padding:16px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.opts span{border-radius:12px;padding:8px 14px;font-weight:700;color:var(--dark);background:var(--ink)}
+.foot{display:grid;gap:12px}.hit{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.hit button{overflow-wrap:anywhere}
+#play.rev .shot{height:min(42dvh,420px)}
+</style>
+<section id="play" hidden>
+ <div class="row"><span class="grow soft" id="count"></span><button class="text" id="quit">Terminar</button></div>
+ <div class="foot"><h2 id="ask"></h2><div class="bar" id="barBox"><i id="bar"></i></div></div>
+ <div class="shot" id="shot"></div>
+ <div class="foot" id="foot"></div>
+</section>
+
+<style>
+#end{text-align:center}.win{background:var(--sun);color:var(--dark);border-radius:24px;padding:32px 16px;display:grid;gap:8px}.win h2{font-size:40px;overflow-wrap:anywhere}
+.rank{display:grid;gap:12px;text-align:left}.rank div{display:grid;gap:4px}.rank span{display:flex;justify-content:space-between;font-weight:700}.rank i{display:block;height:18px;border-radius:9px;min-width:18px}
+</style>
+<section id="end" hidden>
+ <div class="win"><p id="winLabel"></p><h2 id="winName"></h2><p id="winPts"></p></div>
+ <div class="rank" id="rank"></div>
+ <button class="go" id="again">Revancha</button><button id="toLobby">Cambiar jugadores</button><button class="text" id="wipe">Borrar todo y salir</button>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id), COL=['#ffd21f','#ff6f9c','#5fe0c8','#ff9a4d','#c9f25c','#d9a8ff','#ffffff','#ff5c4d'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuffle=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const show=id=>{for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==id;scrollTo(0,0)};
+const PICK=24, THIS=new Date().getFullYear();
+let players=[], cfg={who:true,year:true,close:false,rounds:10,secs:10}, deck=[], at=0, timer=0, draft=null, demo=false, busy=false, cameFrom='lobby';
+
+/* ---------- ZIP: lee solo el índice y cada archivo cuando hace falta ---------- */
+const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',heic:'image/heic',mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm'};
+const ext=n=>(n.match(/\.([a-z0-9]+)$/i)||[,''])[1].toLowerCase();
+const view=async b=>new DataView(await b.arrayBuffer());
+async function readZip(file){
+  const tail=Math.min(file.size,65557), t=await view(file.slice(file.size-tail));
+  let e=-1;for(let i=t.byteLength-22;i>=0;i--)if(t.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw Error('zip');
+  let size=t.getUint32(e+12,true), off=t.getUint32(e+16,true);
+  if((off===0xffffffff||size===0xffffffff||t.getUint16(e+10,true)===0xffff)&&e>=20&&t.getUint32(e-20,true)===0x07064b50){
+    const p=Number(t.getBigUint64(e-12,true)), z=await view(file.slice(p,p+56));
+    size=Number(z.getBigUint64(40,true));off=Number(z.getBigUint64(48,true));
+  }
+  const d=await view(file.slice(off,off+size)), td=new TextDecoder(), out=[];
+  for(let p=0;p+46<=d.byteLength&&d.getUint32(p,true)===0x02014b50;){
+    const n=d.getUint16(p+28,true), x=d.getUint16(p+30,true), c=d.getUint16(p+32,true);
+    const o={file,method:d.getUint16(p+10,true),csize:d.getUint32(p+20,true),usize:d.getUint32(p+24,true),off:d.getUint32(p+42,true),name:td.decode(new Uint8Array(d.buffer,p+46,n))};
+    for(let q=p+46+n,end=q+x;q+4<=end;){
+      const id=d.getUint16(q,true), len=d.getUint16(q+2,true);
+      if(id===1){let r=q+4;for(const k of['usize','csize','off'])if(o[k]===0xffffffff){o[k]=Number(d.getBigUint64(r,true));r+=8}}
+      q+=4+len;
+    }
+    out.push(o);p+=46+n+x+c;
+  }
+  return out;
+}
+async function unzip(o){
+  const h=await view(o.file.slice(o.off,o.off+30));
+  if(h.getUint32(0,true)!==0x04034b50)throw Error('entry');
+  const s=o.off+30+h.getUint16(26,true)+h.getUint16(28,true), raw=o.file.slice(s,s+o.csize), type=MIME[ext(o.name)]||'';
+  if(o.method===0)return raw.slice(0,raw.size,type);
+  if(o.method!==8)throw Error('method');
+  const buf=await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+  return new Blob([buf],{type});
+}
+/* Dos formatos: la exportación oficial (media/stories/AAAAMM/ + *stories*.json con uri y creation_timestamp)
+   y el ZIP por audiencia (historias/mejores-amigos|todos-los-seguidores/AAAA/AAAA-MM-DD_HHMMSS_id.ext + metadata.json
+   con ruta, timestamp y es_mejores_amigos). Las carpetas posters/ no son historias. */
+const STORY_DIR=/(^|\/)(archived_)?(stories|historias)\//i, CLOSE_DIR=/(^|\/)(mejores[-_ ]?amigos|close[-_ ]?friends)\//i;
+function dateOf(n){let m=n.match(/(?:^|\/)(20\d\d)-(\d\d)-(\d\d)_(\d\d)(\d\d)(\d\d)[^/]*$/);if(m)return new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]);
+  m=n.match(/\/(20\d\d)(\d\d)\//);if(m)return new Date(+m[1],m[2]-1,1);m=n.match(/\/(20\d\d)\//);return m&&new Date(+m[1],0,1)}
+function walk(x,fn){if(Array.isArray(x))x.forEach(y=>walk(y,fn));else if(x&&typeof x==='object'){if(typeof(x.uri??x.ruta)==='string')fn(x);for(const k in x)walk(x[k],fn)}}
+const isClose=x=>x.es_mejores_amigos===true||/close[ _]?friends"?\s*:\s*"?(true|1)|"(close[ _]friends|mejores amigos)"/i.test(JSON.stringify(x));
+async function storiesFrom(files,tick){
+  const all=[];for(const f of files)all.push(...await readZip(f));
+  const media=new Map();for(const e of all)if(MIME[ext(e.name)]){const k=e.name.split('/').pop();media.set(k,[...(media.get(k)||[]),e])}
+  const find=u=>{const l=media.get(u.split('/').pop())||[];return l.find(e=>e.name.endsWith(u))||l.find(e=>STORY_DIR.test(e.name))||l[0]};
+  const found=new Map(), put=(e,date,close)=>{const o=found.get(e.name)||{entry:e,video:/^video/.test(MIME[ext(e.name)]),date:null,close:false};if(date)o.date=date;o.close=o.close||close;found.set(e.name,o)};
+  for(const l of media.values())for(const e of l)if(STORY_DIR.test(e.name))put(e,dateOf(e.name),CLOSE_DIR.test(e.name));
+  const js=all.filter(e=>/(^|\/)([^/]*stories[^/]*|metadata)\.json$/i.test(e.name));
+  for(let i=0;i<js.length;i++){tick(i/js.length);const meta=!/stories[^/]*$/i.test(js[i].name);
+    try{walk(JSON.parse(await (await unzip(js[i])).text()),x=>{const e=find(x.uri??x.ruta), t=x.creation_timestamp??x.timestamp;
+      if(e&&(STORY_DIR.test(e.name)||(meta?x.post_type==='story':t)))put(e,typeof t==='number'?new Date(t*1000):null,isClose(x))})}catch(err){console.warn(js[i].name,err)}}
+  tick(1);return [...found.values()];
+}
+async function urlOf(s){if(!s.url)s.url=URL.createObjectURL(s.blob||(s.blob=await unzip(s.entry)));return s.url}
+const drop=s=>{if(s.url&&!s.keep){URL.revokeObjectURL(s.url);s.url=null}if(s.entry)s.blob=null};
+async function mediaEl(s,play,bad){
+  const el=document.createElement(s.video?'video':'img');el.onerror=bad;
+  if(s.video){el.muted=true;el.playsInline=true;el.loop=true;el.preload=play?'auto':'metadata';el.autoplay=play}else el.alt='Historia';
+  try{el.src=await urlOf(s)+(s.video&&!play?'#t=0.1':'')}catch(e){setTimeout(bad)}
+  return el;
+}
+
+/* ---------- historias de ejemplo ---------- */
+const svg=(bg,body,cap)=>`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs><rect width="360" height="640" fill="url(#g)"/>${body}<g transform="translate(180 ${cap[1]}) rotate(-4)"><rect x="${-cap[0].length*6.2-16}" y="-25" width="${cap[0].length*12.4+32}" height="42" rx="10" fill="#fff"/><text text-anchor="middle" y="4" font-family="Arial,sans-serif" font-weight="700" font-size="21" fill="#2b0a1d">${cap[0]}</text></g></svg>`;
+const SC=[
+ c=>svg(['#ff8a5c','#ffd27a'],'<circle cx="250" cy="300" r="62" fill="#fff0b8"/><path d="M0 340h360v300H0z" fill="#12869a"/><path d="M0 372q60-18 120 0t120 0 120 0v60H0z" fill="#2fb0bd"/><path d="M0 470q120-50 360-6v176H0z" fill="#f4cf95"/><path d="M96 560V420" stroke="#7a4a32" stroke-width="8"/><path d="M6 440q90-110 180 0z" fill="#e8364f"/><path d="M60 440q36-96 72 0z" fill="#fff3ec"/><path d="M210 590l100-26 24 22-100 28z" fill="#5f2ab0"/>',c),
+ c=>svg(['#3a0f5e','#a1246b'],'<path d="M60 0L10 430h120zM300 0l-70 430h120zM180 0l-60 430h120z" fill="#ffd21f" opacity=".35"/><path d="M70 400h220v50H70z" fill="#1b0626"/><path d="M165 400v-70h30v70zM150 345l-34-34M195 350l40-20" stroke="#1b0626" stroke-width="12" fill="#1b0626"/><circle cx="180" cy="308" r="20" fill="#1b0626"/>'+[20,70,125,180,240,295,345].map((x,i)=>`<circle cx="${x}" cy="${500+i%3*22}" r="30" fill="#12031b"/><path d="M${x-26} 640V${540+i%3*22}h52v100zM${x+20} 560l14-120" fill="#12031b" stroke="#12031b" stroke-width="13" stroke-linecap="round"/>`).join(''),c),
+ c=>svg(['#2f6f5b','#1d4a3e'],'<ellipse cx="180" cy="352" rx="158" ry="150" fill="#143a30"/><circle cx="180" cy="338" r="148" fill="#fff3ec"/><circle cx="180" cy="338" r="126" fill="#d98a3a"/><circle cx="180" cy="338" r="108" fill="#ffc94a"/>'+[[140,290],[218,280],[240,360],[170,400],[120,360],[186,338]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="20" fill="#c62f36"/>`).join('')+'<path d="M180 338L80 258M180 338l104-70M180 338l10 124" stroke="#b8702a" stroke-width="4"/>',c),
+ c=>svg(['#8fd0ea','#e9f6fb'],'<path d="M-20 430L120 190l90 150 60-80 120 170v40H-20z" fill="#5d86a5"/><path d="M120 190l44 74-24-10-20 22-22-20-24 14zM270 260l34 48-22-8-18 16-20-18z" fill="#fff"/><path d="M0 420q180-60 360 10v210H0z" fill="#fff"/><path d="M120 600l120-60M140 618l120-60" stroke="#e8364f" stroke-width="9" stroke-linecap="round"/><path d="M180 500l-14 62 40-20z" fill="#e8364f"/><circle cx="184" cy="482" r="19" fill="#f2b98f"/><path d="M164 480q20-34 40 0z" fill="#ffd21f"/>',c),
+ c=>svg(['#ffcf6e','#f59a6c'],'<path d="M40 640q0-260 140-260t140 260z" fill="#3c3a45"/><path d="M92 300l10-96 62 46h32l62-46 10 96q0 108-88 108t-88-108z" fill="#4a4855"/><path d="M110 250l4-26 22 18zM250 250l-4-26-22 18z" fill="#f08a9b"/><ellipse cx="146" cy="306" rx="17" ry="20" fill="#d9f25c"/><ellipse cx="214" cy="306" rx="17" ry="20" fill="#d9f25c"/><path d="M146 290v32M214 290v32" stroke="#1b1a20" stroke-width="8"/><path d="M172 340h16l-8 10z" fill="#f08a9b"/><path d="M160 362q20 14 40 0" stroke="#1b1a20" stroke-width="4" fill="none"/>',c),
+ c=>svg(['#1a1440','#5d2a6b'],'<circle cx="280" cy="110" r="34" fill="#fff0b8"/>'+[[0,300,90],[80,220,80],[150,330,70],[210,250,90],[290,310,80]].map((b,i)=>`<path d="M${b[0]} ${b[1]}h${b[2]}v340h-${b[2]}z" fill="${i%2?'#0f0b28':'#1c1642'}"/>`+[0,1,2,3,4].map(r=>`<path d="M${b[0]+14} ${b[1]+24+r*44}h16v20h-16zM${b[0]+46} ${b[1]+24+r*44}h16v20h-16z" fill="${(r+i)%3?'#ffd21f':'#3a2f66'}"/>`).join('')).join(''),c),
+ c=>svg(['#ff7fa8','#ffc38a'],'<path d="M180 320L90 600M180 320l90 280" stroke="#7d1533" stroke-width="12"/><circle cx="180" cy="320" r="130" fill="none" stroke="#fff3ec" stroke-width="10"/>'+[0,45,90,135,180,225,270,315].map((a,i)=>{const x=180+130*Math.cos(a*Math.PI/180),y=320+130*Math.sin(a*Math.PI/180);return `<path d="M180 320L${x} ${y}" stroke="#fff3ec" stroke-width="5"/><path d="M${x-20} ${y}h40v14q-20 24-40 0z" fill="${['#e8364f','#ffd21f','#12869a'][i%3]}"/>`}).join('')+'<path d="M0 596h360v44H0z" fill="#7d1533"/>',c),
+ c=>svg(['#fff0dc','#f1cfa8'],'<path d="M0 420h360v220H0z" fill="#8a4b2d"/><ellipse cx="170" cy="500" rx="130" ry="26" fill="#5f3019"/><path d="M70 330h190q0 160-95 160T70 330z" fill="#fff"/><path d="M256 356q70-6 56 50-12 40-72 34" fill="none" stroke="#fff" stroke-width="18"/><ellipse cx="165" cy="330" rx="95" ry="24" fill="#6b3a20"/><path d="M165 346q-40-24-18-34 12-4 18 8 6-12 18-8 22 10-18 34z" fill="#f7dfc0"/><path d="M130 290q-20-34 0-62t0-60M196 290q-20-34 0-62t0-60" stroke="#d9b48e" stroke-width="9" fill="none" stroke-linecap="round"/>',c),
+ c=>svg(['#5b1240','#9c1f4e'],'<path d="M50 400h260v150H50z" fill="#ffe3ec"/><path d="M50 400h260v34q-22 34-44 0-22 40-44 0-22 34-43 0-22 40-43 0-22 34-43 0-22 34-43 0z" fill="#ff6f9c"/><ellipse cx="180" cy="552" rx="160" ry="20" fill="#fff3ec"/>'+[100,140,180,220,260].map((x,i)=>`<path d="M${x-6} 336h12v64h-12z" fill="${i%2?'#5fe0c8':'#ffd21f'}"/><path d="M${x} 296q18 24 0 36-18-12 0-36z" fill="#ffb02e"/>`).join(''),c)];
+const EX=[['Lucía',[[0,2019,'modo playa',110],[4,2022,'el jefe de casa',120],[7,2021,'lunes otra vez',110],[6,2018,'otra vuelta más',110],[2,2023,'cena sana',110],[8,2020,'cumple por Zoom',200]]],
+ ['Marcos',[[1,2023,'sin voz mañana',110],[3,2020,'primera caída',110],[5,2021,'no tengo sueño',190],[2,2018,'la pedí yo solo',120],[0,2024,'aquí me quedo',110],[7,2019,'examen en 1 hora',110]]],
+ ['Noa',[[8,2022,'ya son 20',200],[5,2019,'vistas del piso',190],[6,2024,'me mareé',110],[4,2020,'me ignora',120],[1,2018,'mejor noche',110],[3,2025,'no siento los pies',110]]]];
+const exStory=(r,close)=>({video:false,date:new Date(r[1],5,12),close,keep:true,on:true,blob:new Blob([SC[r[0]]([r[2],r[3]])],{type:'image/svg+xml'})});
+(async()=>{for(const r of[EX[0][1][1],EX[1][1][0],EX[0][1][0]]){const i=new Image();i.alt='';i.src=await urlOf(exStory(r));$('fan').append(i)}})();
+
+/* ---------- sala ---------- */
+const live=p=>p.stories.filter(s=>s.on);
+const dot=(p,i)=>`<span class="dot" style="background:${COL[i]}">${esc([...p.name][0].toUpperCase())}</span>`;
+const can=()=>({who:players.length>2,year:players.some(p=>live(p).some(s=>s.date)),close:players.some(p=>live(p).some(s=>s.close))});
+function lobby(){
+  const c=can();
+  $('players').innerHTML=players.map((p,i)=>`<div class="player">${dot(p,i)}<div><b>${esc(p.name)}</b><span class="soft">${live(p).length} historias listas</span></div><button data-del="${i}" aria-label="Quitar a ${esc(p.name)}">Quitar</button></div>`).join('')||'<p class="soft">Todavía no hay nadie. Añade al primero.</p>';
+  $('addBox').hidden=players.length>=8;
+  $('kinds').innerHTML=[['who','De quién es'],['year','De qué año'],['close','Mejores amigos']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${cfg[k]&&c[k]}" ${c[k]?'':'disabled'}>${t}</button>`).join('');
+  $('kindNote').textContent=players.length<2?'':[!c.who&&'«De quién es» necesita 3 jugadores: con 2, cada uno ya sabe cuáles son las suyas.',!c.close&&'«Mejores amigos» se activa si alguien marca alguna de las suyas al revisarlas.'].filter(Boolean).join(' ');
+  for(const[k,v]of[['rounds',[5,10,15,20]],['secs',[5,10,15]]])$(k).innerHTML=v.map(n=>`<button data-v="${n}" aria-pressed="${cfg[k]===n}">${n}</button>`).join('');
+  const any=['who','year','close'].some(k=>cfg[k]&&c[k]);
+  $('start').disabled=busy||players.length<2||!any;
+  $('startNote').textContent=players.length<2?'Hacen falta al menos 2 jugadores.':any?'':'Elige al menos una cosa que adivinar.';
+  show('lobby');
+}
+$('players').onclick=e=>{const i=e.target.dataset.del;if(i!=null){players.splice(i,1)[0].stories.forEach(drop);lobby()}};
+$('kinds').onclick=e=>{const k=e.target.dataset.k;if(k){cfg[k]=!cfg[k];lobby()}};
+for(const k of['rounds','secs'])$(k).onclick=e=>{if(e.target.dataset.v){cfg[k]=+e.target.dataset.v;lobby()}};
+const fail=t=>{$('addErr').textContent=t;$('addErr').hidden=!t};
+function needName(){const n=$('name').value.trim();fail('');
+  if(busy)return false;
+  if(!n){fail('Escribe primero el nombre.');$('name').focus();return false}
+  if(players.some(p=>p.name.toLowerCase()===n.toLowerCase())){fail('Ya hay alguien con ese nombre.');return false}return true}
+$('pickZip').onclick=()=>{if(needName())$('zip').click()};
+$('pickPics').onclick=()=>{if(needName())$('pics').click()};
+$('zip').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  busy=true;$('loading').hidden=false;$('loadText').textContent='Buscando historias en el ZIP…';$('loadBar').value=0;
+  try{
+    const s=await storiesFrom(files,v=>$('loadBar').value=v);
+    if(!s.length)fail('El ZIP se ha abierto, pero no trae historias. Repite la exportación incluyendo las historias.');
+    else review($('name').value.trim(),s);
+  }catch(err){console.warn(err);fail('No he podido leer ese archivo. Elige el ZIP original de Instagram, sin descomprimir.')}
+  busy=false;$('loading').hidden=true;
+};
+$('pics').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)review($('name').value.trim(),f.map(b=>({blob:b,video:/^video/.test(b.type),date:null,close:false})))};
+$('new').onclick=()=>{if(demo){players=[];demo=false}lobby()};
+$('demo').onclick=()=>{players.forEach(p=>p.stories.forEach(drop));demo=true;players=EX.map(([name,r])=>({name,stories:r.map((x,i)=>exStory(x,i%3===1))}));cfg={who:true,year:true,close:true,rounds:5,secs:10};lobby()};
+$('lobbyHome').onclick=()=>show('home');
+$('openGuide').onclick=()=>show('guide');$('guideBack').onclick=()=>lobby();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').value);$('copy').textContent='Copiado'}catch(e){$('prompt').focus();$('prompt').select();$('copy').textContent='Mantén pulsado el texto para copiarlo'}setTimeout(()=>$('copy').textContent='Copiar texto',2500)};
+
+/* ---------- revisión ---------- */
+function review(name,pool){fail('');draft={name,pool:shuffle(pool),from:0,set:[]};$('revTitle').textContent=`${name}, revisa tus historias`;deal();show('review')}
+function deal(){
+  draft.set.forEach(drop);
+  if(draft.from>=draft.pool.length){draft.pool=shuffle(draft.pool);draft.from=0}
+  const mine=draft.set=draft.pool.slice(draft.from,draft.from+=PICK);$('other').disabled=draft.pool.length<=PICK;
+  $('cells').replaceChildren();tally();
+  mine.forEach(s=>{s.on=false;
+    const c=document.createElement('div');c.className='cell';
+    const b=document.createElement('button'),st=document.createElement('button');b.setAttribute('aria-label','Incluir o quitar historia');
+    st.className='star';st.textContent='Mejores amigos';
+    const paint=()=>{c.classList.toggle('off',!s.on);b.setAttribute('aria-pressed',s.on);st.setAttribute('aria-pressed',s.close);tally()};
+    b.onclick=()=>{s.on=!s.on;paint()};st.onclick=()=>{s.close=!s.close;paint()};s.paint=paint;
+    c.append(b);if(s.date){const y=document.createElement('small');y.textContent=s.date.getFullYear();c.append(y)}c.append(st);$('cells').append(c);s.cell=c;s.btn=b;
+  });
+  (async()=>{for(const s of mine){if(draft?.set!==mine)return;
+    const bad=()=>{s.on=false;s.cell?.remove();tally()};
+    const el=await mediaEl(s,false,bad);if(draft?.set!==mine)return drop(s);
+    /* solo cuenta como aceptada cuando ya se ve */
+    const seen=()=>{s.on=true;s.paint?.()};if(s.video)el.onloadedmetadata=seen;else el.onload=seen;s.btn.append(el)}})();
+}
+function tally(){if(!draft)return;const n=draft.set.filter(s=>s.on).length;$('revOk').textContent=n<3?'Deja al menos 3':`Aceptar ${n} historias`;$('revOk').disabled=n<3}
+$('cells').addEventListener('load',()=>0,true);
+$('other').onclick=deal;
+$('allOff').onclick=()=>draft.set.forEach(s=>{s.on=false;s.paint()});
+const closeDraft=()=>{draft=null;$('cells').replaceChildren()};
+$('revOk').onclick=()=>{const keep=draft.set.filter(s=>s.on);draft.set.filter(s=>!s.on).forEach(drop);keep.forEach(s=>{s.cell=s.btn=s.paint=null});if(demo){players=[];demo=false}players.push({name:draft.name,stories:keep});$('name').value='';closeDraft();lobby()};
+$('revCancel').onclick=()=>{draft.set.forEach(drop);closeDraft();lobby()};
+
+/* ---------- partida ---------- */
+function years(y){const o=new Set([y]);let pool=[];for(let i=2016;i<=Math.max(THIS,y);i++)if(i!==y)pool.push(i);pool=shuffle(pool).sort((a,b)=>Math.abs(a-y)-Math.abs(b-y)).slice(0,5);for(const v of shuffle(pool))if(o.size<4)o.add(v);return[...o].sort()}
+function build(){
+  const c=can(), on=['who','year','close'].filter(k=>cfg[k]&&c[k]), piles=players.map(p=>shuffle(live(p))), r=[];
+  while(r.length<cfg.rounds){let added=false;
+    for(const i of shuffle(players.map((_,i)=>i))){if(r.length>=cfg.rounds)break;
+      const j=piles[i].findIndex(s=>on.some(k=>k!=='year'||s.date));if(j<0)continue;
+      const s=piles[i].splice(j,1)[0], ks=on.filter(k=>k!=='year'||s.date), k=ks[Math.random()*ks.length|0];
+      r.push({s,owner:i,k,opts:k==='year'?years(s.date.getFullYear()):null,hits:new Set(),open:false});added=true}
+    if(!added)break}
+  return shuffle(r);
+}
+const scores=()=>players.map((_,i)=>deck.reduce((t,r)=>!r.open?t:t+(r.owner===i?players.length-1-r.hits.size:r.hits.has(i)?2:0),0));
+const ASK={who:'¿De quién es?',year:'¿De qué año es?',close:'¿Mejores amigos o para todos?'};
+async function round(){
+  clearInterval(timer);const r=deck[at];
+  $('play').classList.toggle('rev',r.open);$('count').textContent=`Ronda ${at+1} de ${deck.length}`;$('barBox').hidden=r.open;$('ask').textContent=ASK[r.k];
+  const mine=at, el=await mediaEl(r.s,true,()=>{if(deck[at]!==r||r.open)return;deck.splice(at,1);at<deck.length?round():finish()});
+  if(deck[at]!==r||mine!==at||$('play').hidden)return;
+  $('shot').replaceChildren(el);if(r.open)return reveal();
+  $('foot').innerHTML=`<div class="opts">${r.k==='who'?players.map((p,i)=>`<span style="background:${COL[i]}">${esc(p.name)}</span>`).join(''):(r.opts||['Mejores amigos','Para todos']).map(o=>`<span>${o}</span>`).join('')}</div><button class="go" id="ready">Ya lo tenemos</button>`;
+  $('ready').onclick=()=>vote(r);
+  const t0=performance.now(), ms=cfg.secs*1000;
+  timer=setInterval(()=>{const left=1-(performance.now()-t0)/ms;$('bar').style.width=Math.max(0,left*100)+'%';if(left<=0)vote(r)},100);
+}
+function vote(r){
+  clearInterval(timer);$('bar').style.width='0';
+  const n=document.createElement('div');n.className='now';n.textContent=r.k==='who'?'¡Señalad todos a la vez!':'¡Decidlo todos a la vez!';$('shot').append(n);
+  $('ready').textContent='Ver respuesta';$('ready').onclick=()=>{r.open=true;n.remove();reveal()};
+}
+function reveal(){
+  const r=deck[at], o=players[r.owner];$('play').classList.add('rev');$('barBox').hidden=true;
+  $('ask').textContent=r.k==='who'?`Es de ${o.name}`:r.k==='year'?`Es de ${r.s.date.getFullYear()}`:r.s.close?'Era de mejores amigos':'Era para todos';
+  const draw=()=>{const sc=scores();
+    $('foot').innerHTML=`<p><b>¿Quién ha acertado?</b> <span class="soft">${r.k==='who'?'':`La historia es de ${esc(o.name)}. `}Acertar da 2 puntos; ${esc(o.name)} gana 1 por cada fallo.</span></p><div class="hit">${players.map((p,i)=>i===r.owner?'':`<button data-h="${i}" aria-pressed="${r.hits.has(i)}">${esc(p.name)}</button>`).join('')}</div><p class="soft">${players.map((p,i)=>`${esc(p.name)} ${sc[i]}`).join(' · ')}</p><div class="row">${at?'<button id="prev">Anterior</button>':''}<button class="go grow" id="next">${at+1<deck.length?'Siguiente':'Ver resultado'}</button></div>`;
+    for(const b of $('foot').querySelectorAll('[data-h]'))b.onclick=()=>{const i=+b.dataset.h;r.hits.has(i)?r.hits.delete(i):r.hits.add(i);draw();$('foot').querySelector(`[data-h="${i}"]`).focus()};
+    if(at)$('prev').onclick=()=>{at--;round()};
+    $('next').onclick=()=>{drop(r.s);++at<deck.length?round():finish()}};
+  draw();
+}
+function begin(){deck=build();at=0;if(!deck.length)return lobby();show('play');round()}
+function finish(){
+  clearInterval(timer);$('shot').replaceChildren();
+  if(!deck.some(r=>r.open))return lobby();
+  const sc=scores(), max=Math.max(...sc), w=players.filter((_,i)=>sc[i]===max);
+  $('winLabel').textContent=w.length>1?'Empate entre':'Gana';$('winName').textContent=w.map(p=>p.name).join(' y ');$('winPts').textContent=`${max} ${max===1?'punto':'puntos'}`;
+  $('rank').innerHTML=players.map((p,i)=>[p,i,sc[i]]).sort((a,b)=>b[2]-a[2]).map(([p,i,n])=>`<div><span><b>${esc(p.name)}</b><b>${n}</b></span><i style="width:${max?n/max*100:0}%;background:${COL[i]}"></i></div>`).join('');
+  show('end');
+}
+$('start').onclick=$('again').onclick=begin;$('quit').onclick=finish;$('toLobby').onclick=lobby;
+$('wipe').onclick=()=>{players.forEach(p=>p.stories.forEach(s=>{s.keep=false;drop(s);s.blob=null}));players=[];deck=[];demo=false;show('home')};
+}
+</script></body></html>
